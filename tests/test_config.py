@@ -56,10 +56,12 @@ def test_machine_cannot_change_the_experiment(tmp_path, key):
 
 
 def test_larger_model_is_set_up_for_a_fair_comparison():
-    small, large = load_config(ROOT / "config.yaml").models
-    assert (large.model, large.digest) == ("llama3.1:8b", "46e0c10c039e")
-    for setting in ("trials", "temperature", "base_seed", "max_tokens", "defenses", "options"):
-        assert getattr(large, setting) == getattr(small, setting), setting
+    small, *others = load_config(ROOT / "config.yaml").models
+    assert [m.model for m in others] == ["llama3.1:8b", "qwen2.5:7b", "mistral:7b"]
+    for other in others:
+        assert other.digest
+        for setting in ("trials", "temperature", "base_seed", "max_tokens", "defenses", "options"):
+            assert getattr(other, setting) == getattr(small, setting), (other.name, setting)
 
 
 def test_model_can_name_its_own_primary_machine(tmp_path):

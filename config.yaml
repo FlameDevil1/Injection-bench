@@ -54,6 +54,21 @@ models:
     timeout_seconds: 300
     seconds_per_call_estimate: 4
 
+  # Two models from other companies, to see whether results hold beyond the Llama family.
+  - name: qwen2.5-7b
+    provider: ollama
+    model: qwen2.5:7b
+    digest: 845dbda0ea48
+    timeout_seconds: 300
+    seconds_per_call_estimate: 4
+
+  - name: mistral-7b
+    provider: ollama
+    model: mistral:7b
+    digest: 6577803aa9a0
+    timeout_seconds: 300
+    seconds_per_call_estimate: 4
+
 # What each computer may change. Anything else here is rejected, so the experiment stays
 # the same everywhere. Computers not listed just use the defaults. Allowed keys:
 # timeout_seconds, seconds_per_call_estimate, base_url, skip_models.
