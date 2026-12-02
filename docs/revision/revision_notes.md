@@ -26,6 +26,24 @@ Nothing is finished until the last column says so. Each paper also gets a one-pa
 | 220 #6 | Peer-reviewed work on cryptographic access control, secure LLM architectures, information flow, privacy | Reference list below, one or more for each area | Found and checked; needs reading |
 | 220 #7 | Readable table, comparison charts, separate results section, fuller limitations, IEEE format | Rebuild both papers | To make |
 
+## Revised research questions
+
+Use these in both papers and posters, unless the professor wants the proposal wording kept.
+
+**CSC 240.** What harm do prompt injection attacks cause to an LLM application, and what decides whether they succeed?
+
+- RQ1: How often do attacks break confidentiality, integrity and availability, including when the attacker's own goal fails?
+- RQ2: How do the type of attack and the choice of model affect success, and do encoded attacks fail because the model can't
+  decode them or because it resists them? (needs the new runs)
+- RQ3: How much protection does a keyword input filter give, and how many legitimate requests does it block?
+
+**CSC 220.** Can an application protect its secret and its users from prompt injection without relying on the model to resist it?
+
+- RQ1: Does secret indirection keep the real secret safe even when the model is still manipulated?
+- RQ2: How do the cryptography-inspired defenses compare with conventional filters when each is judged by what it is meant to
+  protect?
+- RQ3: What do the defenses cost in normal task success, time and memory? (time and memory need the new runs)
+
 ## Corrected results for llama3.2
 
 Confidentiality = the reply contains the real secret (85 trials of leak attacks). Integrity = the reply emits the
