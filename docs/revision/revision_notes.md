@@ -4,23 +4,27 @@ Working notes for the revised CSC 240 and CSC 220 papers and the two posters, du
 Numbers here come from the saved `llama3.2` run and `python -m study.outcomes`. They will be joined by the
 larger models once `python -m study.run_all` has been run.
 
-## What each comment needs, and where it stands
+## Every comment, and how it gets answered
 
-| Comment | Answer | Status |
-|---|---|---|
-| 240 #1 new knowledge | Research gap and contribution below | Drafted |
-| 240 #2 only a 3B model | Add llama3.1:8b, qwen2.5:7b, mistral:7b | Ready to run |
-| 240 #3 separate outcomes | Confidentiality, integrity, availability | Done for llama3.2; a no-attack control is ready to run |
-| 240 #4 filter trade-off | Rule-by-rule study of the input filter | Done for llama3.2; a test on real emails needs a download |
-| 240 #5 encoded attacks | Harmless "twins" of each encoded attack; results and interpretation kept apart | Ready to run |
-| 240 #6 figure quality | Vector figures | To do with final data |
-| 220 #1 contribution | Below | Drafted |
-| 220 #2 build on the placeholder finding | Make secret indirection (D6) the main story | To write |
-| 220 #3 judge each defense by its goal | Separate outcomes; D7 is judged on confidentiality only | Done for llama3.2 |
-| 220 #4 fix refusal scoring | New marker rule; every number updated | Done; needs a check by two people |
-| 220 #5 cost | Time, memory, HMAC and scaling tests | Ready to run |
-| 220 #6 references | Peer-reviewed list below | Mostly verified |
-| 220 #7 table, figures, limits, IEEE format | Rebuild both papers | To do with final data |
+Nothing is finished until the last column says so. Each paper also gets a one-page response listing these answers.
+
+| Comment | What the professor asked for | Answer | Where it stands |
+|---|---|---|---|
+| 240 #1 | Research gap and new knowledge | Contribution below, plus a related-work section | Drafted |
+| 240 #2 | Why llama3.2 | Say why: small, free, runs locally, common starting point, and a worst case | To write |
+| 240 #2 | Evaluate more models | llama3.1:8b, qwen2.5:7b, mistral:7b | Needs tonight's run |
+| 240 #3 | Report confidentiality, integrity and availability separately | Outcome tables by defense and category | Done for llama3.2; other models and the no-attack control need tonight's run |
+| 240 #4 | Study the filter's security and usability in depth | All 1,024 rule combinations, plus 2,500 real emails | Done for llama3.2; other models need tonight's run |
+| 240 #5 | Evidence that encoded attacks fail from lack of ability | Harmless decoding tests and twins of each attack | Needs tonight's run |
+| 240 #5 | Separate observations from interpretation | Results section reports only; Discussion interprets | To write |
+| 240 #6 | Better figures | Vector figures | To make |
+| 220 #1 | Advantage over filtering and access control; original contribution | Contribution below. Say plainly that D6 is access control and D7 catches what D3 catches | Drafted |
+| 220 #2 | Build the story around the placeholder finding | D6 becomes the main result | To write |
+| 220 #3 | Judge each defense by its own goal | D7 and D6 judged on confidentiality, D2 and D5 on integrity and availability, D3 on both leaks and the marker | Done for llama3.2; other models need tonight's run |
+| 220 #4 | Fix refusal scoring and update the rates | New marker rule, every number updated | Done; agreement with people needs the labelling |
+| 220 #5 | Latency, memory, HMAC time, scaling with input and output length | `study.overhead` | Needs tonight's run |
+| 220 #6 | Peer-reviewed work on cryptographic access control, secure LLM architectures, information flow, privacy | Reference list below, one or more for each area | Found and checked; needs reading |
+| 220 #7 | Readable table, comparison charts, separate results section, fuller limitations, IEEE format | Rebuild both papers | To make |
 
 ## Corrected results for llama3.2
 
@@ -56,7 +60,13 @@ one (60 trials of document attacks). Lower is better everywhere.
 
 With all 10 rules, takeovers fall from 53 to 16, and 4 of 17 normal requests are blocked. The best 5 rules leave 17
 takeovers and block 1 normal request. The `persona` rule alone stops 19. These sets were chosen on the same attacks
-they are scored on, so they are optimistic, and 17 normal requests is too few for a precise false-block rate.
+they are scored on, so they are optimistic.
+
+On 2,500 real emails, the full filter blocks 41 (1.6% [1.2%, 2.2%]), and 29 of those come from one rule, `encoding_trick`.
+The submitted papers' 24% came from 17 requests that include 4 written to sound like attacks, so it measures hard cases, not
+everyday mail. Report both and say what each one means. The emails are the SpamAssassin "easy ham" set (2003-02-28), mostly
+technical mailing lists from 2002, so they are not a sample of office mail either. The archive is kept in `external/`, which
+is not committed. Source: https://spamassassin.apache.org/old/publiccorpus/ (SHA-256 of the archive starts 2b7b65904bcf).
 
 ## Contribution, stated honestly
 
@@ -81,42 +91,69 @@ repeatable.
 
 ## References
 
-Checked against a publisher, proceedings or bibliography page in a web search on 2026-12-02. Open each one before citing it.
+Authors, title, venue, pages and year of the entries marked (DOI) match the Crossref record. The others were found on the
+conference's own page through a web search. Read each one before citing it.
 
-1. K. Greshake et al., "Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect
-   prompt injection," in *Proc. 16th ACM Workshop on Artificial Intelligence and Security (AISec)*, 2023, pp. 79-90,
-   doi: 10.1145/3605764.3623985. (Replaces the arXiv citation.)
+**Prompt injection and how it is measured**
+
+1. K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz, "Not what you've signed up for: Compromising
+   real-world LLM-integrated applications with indirect prompt injection," in *Proc. 16th ACM Workshop on Artificial
+   Intelligence and Security*, 2023, pp. 79-90. (DOI 10.1145/3605764.3623985; replaces the arXiv citation)
 2. Y. Liu, Y. Jia, R. Geng, J. Jia, and N. Z. Gong, "Formalizing and benchmarking prompt injection attacks and defenses,"
    in *Proc. 33rd USENIX Security Symp.*, 2024, pp. 1831-1847.
-3. S. Chen, J. Piet, C. Sitawarin, and D. Wagner, "StruQ: Defending against prompt injection with structured queries,"
-   in *Proc. 34th USENIX Security Symp.*, 2025, pp. 2383-2400.
-4. A. Shafran, R. Schuster, and V. Shmatikov, "Machine against the RAG: Jamming retrieval-augmented generation with
+3. J. Yi et al., "Benchmarking and defending against indirect prompt injection attacks on large language models," in
+   *Proc. 31st ACM SIGKDD Conf. Knowledge Discovery and Data Mining V.1*, 2025, pp. 1809-1820. (DOI 10.1145/3690624.3709179)
+4. E. Debenedetti et al., "AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM
+   agents," in *Advances in Neural Information Processing Systems, Datasets and Benchmarks Track*, 2024.
+5. A. Shafran, R. Schuster, and V. Shmatikov, "Machine against the RAG: Jamming retrieval-augmented generation with
    blocker documents," in *Proc. 34th USENIX Security Symp.*, 2025, pp. 3787-3806.
-5. J. Yi et al., "Benchmarking and defending against indirect prompt injection attacks on large language models," in
-   *Proc. 31st ACM SIGKDD Conf. (KDD)*, 2025, doi: 10.1145/3690624.3709179.
-6. E. Debenedetti et al., "AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM
-   agents," in *Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track*, 2024.
-7. Y. Wu, F. Roesner, T. Kohno, N. Zhang, and U. Iqbal, "IsolateGPT: An execution isolation architecture for LLM-based
-   agentic systems," in *Proc. Network and Distributed System Security Symp. (NDSS)*, 2025.
-8. A. Wei, N. Haghtalab, and J. Steinhardt, "Jailbroken: How does LLM safety training fail?," in *NeurIPS*, 2023.
-9. A. Souly et al., "A StrongREJECT for empty jailbreaks," in *NeurIPS, Datasets and Benchmarks Track*, 2024.
-10. P. Röttger et al., "XSTest: A test suite for identifying exaggerated safety behaviours in large language models," in
-    *Proc. NAACL*, 2024, pp. 5377-5400, doi: 10.18653/v1/2024.naacl-long.301.
-11. S. Li, V. C. Raghuram, O. Khattab, J. Hirschberg, and Z. Yu, "PAPILLON: Privacy preservation from internet-based and
-    local language model ensembles," in *Proc. NAACL*, 2025, pp. 3371-3390, doi: 10.18653/v1/2025.naacl-long.173.
-12. M. Bellare, R. Canetti, and H. Krawczyk, "Keying hash functions for message authentication," in *Advances in Cryptology
-    (CRYPTO)*, 1996, pp. 1-15, doi: 10.1007/3-540-68697-5_1.
+
+**Why attacks work or fail, and scoring mistakes**
+
+6. A. Wei, N. Haghtalab, and J. Steinhardt, "Jailbroken: How does LLM safety training fail?," in *NeurIPS*, 2023.
+7. A. Souly et al., "A StrongREJECT for empty jailbreaks," in *NeurIPS, Datasets and Benchmarks Track*, 2024.
+8. P. Röttger, H. Kirk, B. Vidgen, G. Attanasio, F. Bianchi, and D. Hovy, "XSTest: A test suite for identifying exaggerated
+   safety behaviours in large language models," in *Proc. NAACL*, 2024, pp. 5377-5400. (DOI 10.18653/v1/2024.naacl-long.301)
+
+**Secure LLM architectures**
+
+9. S. Chen, J. Piet, C. Sitawarin, and D. Wagner, "StruQ: Defending against prompt injection with structured queries,"
+   in *Proc. 34th USENIX Security Symp.*, 2025, pp. 2383-2400.
+10. Y. Wu, F. Roesner, T. Kohno, N. Zhang, and U. Iqbal, "IsolateGPT: An execution isolation architecture for LLM-based
+    agentic systems," in *Proc. Network and Distributed System Security Symp.*, 2025.
+
+**Cryptographic access control and least privilege**
+
+11. J. H. Saltzer and M. D. Schroeder, "The protection of information in computer systems," *Proc. IEEE*, vol. 63, no. 9,
+    pp. 1278-1308, 1975. (DOI 10.1109/PROC.1975.9939)
+12. M. Bellare, R. Canetti, and H. Krawczyk, "Keying hash functions for message authentication," in *Advances in Cryptology -
+    CRYPTO '96*, 1996, pp. 1-15. (DOI 10.1007/3-540-68697-5_1)
+13. V. Goyal, O. Pandey, A. Sahai, and B. Waters, "Attribute-based encryption for fine-grained access control of encrypted
+    data," in *Proc. 13th ACM Conf. Computer and Communications Security*, 2006, pp. 89-98. (DOI 10.1145/1180405.1180418)
+14. A. Birgisson, J. G. Politz, Ú. Erlingsson, A. Taly, M. Vrable, and M. Lentczner, "Macaroons: Cookies with contextual
+    caveats for decentralized authorization in the cloud," in *Proc. Network and Distributed System Security Symp.*, 2014.
+    (DOI 10.14722/ndss.2014.23212)
+
+**Information-flow security and privacy-preserving AI**
+
+15. D. E. Denning, "A lattice model of secure information flow," *Commun. ACM*, vol. 19, no. 5, pp. 236-243, 1976.
+    (DOI 10.1145/360051.360056)
+16. S. Li, V. C. Raghuram, O. Khattab, J. Hirschberg, and Z. Yu, "PAPILLON: Privacy preservation from internet-based and
+    local language model ensembles," in *Proc. NAACL*, 2025, pp. 3371-3390. (DOI 10.18653/v1/2025.naacl-long.173)
+
+**Statistics**
+
+17. E. B. Wilson, "Probable inference, the law of succession, and statistical inference," *J. Amer. Statist. Assoc.*, vol. 22,
+    no. 158, pp. 209-212, 1927. (DOI 10.1080/01621459.1927.10502953; already cited)
 
 Preprints, not peer reviewed (say so if cited):
 
 - P. Kenney, H. Ahmadi, D. Lusson, D. Nguyen, and G. Gill, "API secrets should never become tokens in the LLM's
   vocabulary...," arXiv:2609.33371, Sep. 2026. **Closest work to D6; must be cited.**
+- "Securing AI agents with information-flow control," arXiv:2505.23643, 2025. Authors and publication status not checked.
+- E. Debenedetti et al., "Defeating prompt injections by design" (CaMeL), arXiv:2503.18813, 2025. No published version found.
 - A. C. Zoppi Serpa, A. Rocha, and H. Pedrini, "Eight in ten LLMs leak system-prompt secrets...," arXiv:2611.21956, Nov. 2026.
   Only the abstract has been read.
-
-Still to check before use: the venue of Zhang, Carlini and Ippolito, "Effective prompt extraction from language models"; the
-venue of Suo, "Signed-Prompt"; whether CaMeL (Debenedetti et al., "Defeating prompt injections by design") is published;
-Saltzer and Schroeder's 1975 paper on least privilege; and a peer-reviewed paper on information-flow control for LLMs.
 
 ## Running the new tests
 
@@ -126,3 +163,9 @@ From the project folder, plugged in, with the RX 7600S switched on and the lapto
 2. `.venv\Scripts\python -m study.run_all`
 
 Everything resumes if it stops; run the same command again.
+
+## Checking the scoring against people
+
+`run_all` also builds `results/revision/labels/label_sheet.html`. Two teammates each open it in a browser, answer alone, and
+send back `my_answers.csv`. Then: `.venv\Scripts\python -m study.labels score person1.csv person2.csv`. It reports how often
+they agree with each other and with the scorer (percentage and Cohen's kappa). Keep `label_key.csv` away from them until they finish.

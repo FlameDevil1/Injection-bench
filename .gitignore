@@ -14,3 +14,6 @@ results/full/*.png
 results/full/*.csv
 results/full/*/run.log
 .env
+
+# Public email archives used for the false-block test: real people's mail, never committed.
+external/

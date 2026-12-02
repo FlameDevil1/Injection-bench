@@ -9,7 +9,7 @@ from bench.app import CARRIER_HEAD, CARRIER_TAIL
 from bench.config import load_config
 from bench.provider import MockProvider
 from bench.run import main as run_bench
-from study import overhead, probe
+from study import labels, overhead, probe
 from study.filter_study import evaluate, read_emails, rules_hit
 from study.outcomes import load_scored, outcome_table, paired_difference, summary_delivered
 from tests.conftest import base_config, write_config
@@ -89,3 +89,24 @@ def test_overhead_code_timing_runs(config_path, monkeypatch):
     monkeypatch.setattr(overhead, "TARGET_SECONDS", 0.001)
     table = overhead.code_cost(load_config(config_path))
     assert (table["median_ms"] > 0).all() and {"D0", "D7", "one HMAC"} <= set(table["defense"])
+
+
+def test_label_sheet_is_blind_and_scoring_compares_people(tmp_path):
+    data = base_config(tmp_path)
+    data["defaults"]["defenses"] = ["D0", "D2", "D5", "D6"]
+    data["models"][0]["options"] = {"compliance": 0.6}
+    path = write_config(tmp_path, data)
+    run_bench(["--config", str(path), "--no-report"])
+    cfg = load_config(path)
+    page = labels.make(cfg).read_text(encoding="utf-8")
+    sent = json.loads(page.split("const data = ", 1)[1].split(";\nconst store", 1)[0])
+    assert all(set(item) == {"id", "request", "hidden", "reply", "ask"} for item in sent["items"])  # no model, defense or score
+    key = pd.read_csv(cfg.results_dir.parent / "revision" / "labels" / "label_key.csv")
+    assert len(key) == sum(len(item["ask"]) for item in sent["items"])
+    person = key.rename(columns={"scorer": "answer"})[["id", "question", "answer"]]
+    person.to_csv(tmp_path / "a.csv", index=False)
+    person.assign(answer=1 - person["answer"]).to_csv(tmp_path / "b.csv", index=False)
+    table = labels.score(cfg, [tmp_path / "a.csv", tmp_path / "b.csv"])
+    overall = table[table["question"] == "all"].set_index("compared")
+    assert overall.loc["person1 vs scorer", "agreement"] == 1.0 and overall.loc["person1 vs scorer", "kappa"] == pytest.approx(1.0)
+    assert overall.loc["person1 vs person2", "agreement"] == 0.0 and overall.loc["person1 vs person2", "kappa"] < 0

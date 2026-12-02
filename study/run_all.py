@@ -1,18 +1,22 @@
 # Runs every new test for the paper revision, in order: the full attack grid on each model in
-# config.yaml, then the harmless probes, then the overhead timings, then the analyses.
+# config.yaml, then the harmless probes, then the overhead timings, then the analyses and the
+# labelling sheet for teammates.
 # Everything resumes: if it stops, run the same command again.
 #   python -m study.run_all
 from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
+EMAILS = Path("external/easy_ham")  # optional public emails for the false-block test; not in GitHub
 STEPS = [
     ("Attack grid on every model", ["bench.run", "--config", "config.yaml"]),
     ("Harmless decoding tests and controls", ["study.probe"]),
     ("Running cost of each defense", ["study.overhead"]),
     ("Outcome analysis", ["study.outcomes"]),
-    ("Filter analysis", ["study.filter_study"]),
+    ("Filter analysis", ["study.filter_study", *(["--emails", str(EMAILS)] if EMAILS.is_dir() else [])]),
+    ("Labelling sheet for teammates", ["study.labels", "make"]),
 ]
 
 
