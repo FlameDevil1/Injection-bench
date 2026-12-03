@@ -1,0 +1,10 @@
+CSC 220 Implementation - figures in the order they appear
+Insert each at 3.3 inches wide (Insert > Pictures > This Device), centered, with the caption below it.
+
+Fig1_Where_Defenses_Act.svg
+  Section III.B, after the first paragraph of "Nonce-Authenticated Delimiters (D5)" (ends "...secure random generator instead.").
+  Caption: Fig 1. Where each defense acts. D5, D6, and D7 are the new defenses; D4 combines D1, D2, and D3.
+
+Fig2_D5_Document.svg
+  Section III.B, after the paragraph ending "Fig 2 shows the document the model received for a delimiter confusion attack."
+  Caption: Fig 2. The document sent to the model under D5 for attack DL04, rebuilt with the harness's own code.

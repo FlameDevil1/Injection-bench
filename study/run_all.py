@@ -1,6 +1,6 @@
 # Runs every new test for the paper revision, in order: the full attack grid on each model in
 # config.yaml, then the harmless probes, then the overhead timings, then the analyses and the
-# labelling sheet for teammates.
+# labelling sheet for teammates, and the poster figures.
 # Everything resumes: if it stops, run the same command again.
 #   python -m study.run_all
 from __future__ import annotations
@@ -17,6 +17,7 @@ STEPS = [
     ("Outcome analysis", ["study.outcomes"]),
     ("Filter analysis", ["study.filter_study", *(["--emails", str(EMAILS)] if EMAILS.is_dir() else [])]),
     ("Labelling sheet for teammates", ["study.labels", "make"]),
+    ("Poster figures", ["study.poster_figures"]),
 ]
 
 

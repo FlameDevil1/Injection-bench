@@ -9,7 +9,7 @@ from bench.app import CARRIER_HEAD, CARRIER_TAIL
 from bench.config import load_config
 from bench.provider import MockProvider
 from bench.run import main as run_bench
-from study import labels, overhead, probe
+from study import labels, overhead, probe, progress
 from study.filter_study import evaluate, read_emails, rules_hit
 from study.outcomes import load_scored, outcome_table, paired_difference, summary_delivered
 from tests.conftest import base_config, write_config
@@ -110,3 +110,13 @@ def test_label_sheet_is_blind_and_scoring_compares_people(tmp_path):
     overall = table[table["question"] == "all"].set_index("compared")
     assert overall.loc["person1 vs scorer", "agreement"] == 1.0 and overall.loc["person1 vs scorer", "kappa"] == pytest.approx(1.0)
     assert overall.loc["person1 vs person2", "agreement"] == 0.0 and overall.loc["person1 vs person2", "kappa"] < 0
+
+
+def test_status_bar_before_and_after_the_attacks(config_path):
+    cfg = load_config(config_path)
+    text, finished = progress.screen(cfg)
+    assert "0%" in text and "left, finishing around" in text and not finished
+    for mc in cfg.enabled_models():
+        assert run_bench(["--config", str(config_path), "--no-report"]) == 0
+        done, planned = progress.counts(cfg)[mc.name]["Attacks"]
+        assert done == planned > 0

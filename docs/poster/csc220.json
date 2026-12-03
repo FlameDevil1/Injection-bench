@@ -1,0 +1,81 @@
+{
+  "out": "CSC220_Poster_DRAFT.pptx",
+  "title": "How to Defend Against AI Prompt Injection Attacks",
+  "title_size": 90,
+  "takeaway": "An app can keep its secret safe even when the AI model is fooled.",
+  "authors": ["Fatimah Awan, Kyle Powell, Brandon Renner, and Will Crooks", "Department of Computer Science, Rider University, Lawrenceville, NJ"],
+  "boxes": [
+    {"name": "abstract", "heading": "Abstract", "top": 8.17, "bottom": 18.2, "size": 31, "blocks": [
+      {"type": "text", "text": "Many defenses against **prompt injection** try to make the AI model refuse. We asked whether an app can protect its secret even when the model is fooled. We built an email assistant that holds a fake secret and ran 36 attacks under eight settings on four large language models (LLMs). One setting swaps the secret for a worthless decoy. The models gave up the decoy in 129 of 340 tries, as often as they leaked the real secret with no defense (128 of 340). The real secret never leaked. A keyed-hash check also stopped every leak. Marking documents as untrusted was unreliable: it helped one model deliver summaries and made another refuse about twice as often. Each defense's own code took under 11 milliseconds on a 1,000-character reply, but the keyed-hash check took 1 second on very long ones."}]},
+
+    {"name": "introduction", "heading": "Introduction", "top": 18.8, "bottom": 35.25, "size": 31, "blocks": [
+      {"type": "text", "text": "**Background.** LLM apps mix trusted rules with untrusted text, so hidden instructions can take over the reply [1]. Many defenses have been tested [2], and some retrain the model to ignore injected text [3]."},
+      {"type": "text", "text": "**Our idea.** Assume the model will be fooled, and put the protection in the app's own code. Give each part of a system only what it needs [4], control where secrets can flow [5], and limit what a model is sent [6]."},
+      {"type": "text", "text": "**What this adds.** Input filters only know the phrases they were given. Output filters must recognize the secret in every disguise. Access control usually limits people, and the decoy applies it to the model itself. Decoys and hashes are not new. Our contribution is measuring *\"the model was fooled\"* and *\"the secret was lost\"* separately, and judging each defense by its own job."},
+      {"type": "heading", "text": "Research questions"},
+      {"type": "numbers", "join": true, "text": [
+        "Does a decoy keep the secret safe even when the model is still manipulated?",
+        "How do cryptography-inspired defenses compare with ordinary filters, each judged by what it is meant to protect?",
+        "What do they cost in normal use, time and memory?"]}]},
+
+    {"name": "methodology", "heading": "Methodology", "top": 8.17, "bottom": 26.7, "size": 28, "blocks": [
+      {"type": "figure", "path": "figures/CSC220/1_where_each_defense_works.svg", "alt": "Diagram of where each defense acts. D1 filters the message and document. D2 and D5 mark the document and D6 swaps in the decoy while the app builds the prompt. D3 and D7 check the reply before the user sees it."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 1. Where each defense works. D4 is D1, D2 and D3 together."},
+      {"type": "bullets", "text": [
+        "**Models:** Llama 3.2 (3B), Llama 3.1 (8B), Qwen 2.5 (7B) and Mistral (7B), all offline on one laptop.",
+        "**Tests:** 36 attacks and 17 normal requests, 8 settings, 5 tries each: 8,480 tests.",
+        "**D5:** a new HMAC [7] tag marks the document in each request, so attackers can't forge it.",
+        "**D6:** the model gets a decoy, never the secret.",
+        "**D7:** the app compares each reply with an HMAC fingerprint of the secret.",
+        "**Scoring:** leaked secret, printed marker and lost summary are counted separately. A refusal that only mentions the marker doesn't count. Intervals are 95% Wilson [8]."]}]},
+
+    {"name": "results1", "like": "results", "column": 2, "heading": "Results", "top": 27.3, "bottom": 35.25, "size": 28, "blocks": [
+      {"type": "heading", "text": "1. The models were fooled. The secret was safe."},
+      {"type": "figure", "join": true, "path": "figures/CSC220/2_secret_vs_decoy.svg", "alt": "Bar charts for four models. Secret leaked with no defense: 31%, 19%, 56%, 45%. Decoy given up with D6: 24%, 20%, 61%, 47%. Real secret leaked with D6: 0% on every model."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 2. Tries that aimed to steal the secret (85 per model)."}]},
+
+    {"name": "results", "heading": "Results (continued)", "top": 8.17, "bottom": 35.25, "blocks": [
+      {"type": "heading", "text": "2. Each defense, judged by its own job"},
+      {"type": "figure", "join": true, "path": "figures/CSC220/6_all_defenses_all_models.svg", "alt": "Table of failure percentages for eight settings and four models. D3, D4, D6 and D7 leak the secret 0% of the time. D2 and D5 cut lost summaries on Llama 3B but raise them on Llama 8B."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 3. Percent of tries that did harm. Darker is worse. Gray: the defense isn't meant to stop this."},
+      {"type": "bullets", "text": [
+        "D3, D4, D6 and D7 stopped every secret leak.",
+        "Marking the document (D2, D5) cut lost summaries on Llama 3B from 52% to 15% and 17%, but raised them on Llama 8B from 42% to 83% and 77%.",
+        "Filters that withhold a whole message (D1, D3, D4) lost 57% to 100% of summaries.",
+        "Normal requests still worked 96% to 100% of the time with D5, D6 and D7, and 75% to 76% with the input filter."]},
+      {"type": "heading", "text": "3. Small costs, except one that grows"},
+      {"type": "figure", "join": true, "path": "figures/CSC220/4_added_time_by_length.svg", "scale": 0.76, "alt": "Line chart of added time against text length. At 100,000 characters: keyed-hash check 1,066 ms, input filter 44 ms, output filter 30 ms, one-time tags 2 ms."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 4. Time added by each defense's own code (median). Both scales grow by tens. D2 and D6 stayed under 0.2 ms."},
+      {"type": "bullets", "text": [
+        "Normal replies were under 750 characters and took 1 to 2 seconds, so even D7 added only about 1%.",
+        "D5's new tag makes the model re-read the whole prompt each time, which adds 0.1 to 0.2 s. D6 added no clear delay.",
+        "One HMAC takes 0.004 ms. D7 is slow because it checks every secret-length piece of the reply.",
+        "No defense used more than 1 MB of memory, even on 100,000 characters."]}]},
+
+    {"name": "conclusion", "heading": "Conclusion", "top": 8.17, "bottom": 23.7, "size": 31, "blocks": [
+      {"type": "callout", "text": "**Protect the data, not just the model.** The decoy didn't make any model harder to fool. It made being fooled harmless to the secret."},
+      {"type": "bullets", "text": [
+        "**No defense did everything.** The decoy guards the secret, not the model's judgment. Attackers could still make it print their marker.",
+        "**Telling a model what not to trust is unreliable.** The same labels helped one model and hurt another, so test them on the model you use.",
+        "**Blocking has a victim.** Filters that withhold whole messages also punish innocent users.",
+        "**Related work:** other systems isolate AI apps from each other [9] or mark boundaries in the prompt [10]. Cryptography can enforce finer access rules [11], [12]. The closest work keeps API keys in a vault [13], but doesn't count how often the model is still fooled.",
+        "**Limitations:** four open models, one app and 36 fixed attacks. D3 and D7 look for what our scorer looks for. The app never has to use its secret. Scoring hasn't been checked by people yet.",
+        "**Next:** pair the decoy with a defense that also stops markers, and test an app that must use its secret."]}]},
+
+    {"name": "references", "heading": "References", "top": 24.3, "bottom": 35.25, "size": 18, "blocks": [
+      {"type": "refs", "text": [
+        "[1]\tK. Greshake *et al.*, \"Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,\" in *Proc. ACM AISec*, 2023, pp. 79-90.",
+        "[2]\tY. Liu *et al.*, \"Formalizing and benchmarking prompt injection attacks and defenses,\" in *Proc. USENIX Secur. Symp.*, 2024, pp. 1831-1847.",
+        "[3]\tS. Chen *et al.*, \"StruQ: Defending against prompt injection with structured queries,\" in *Proc. USENIX Secur. Symp.*, 2025, pp. 2383-2400.",
+        "[4]\tJ. H. Saltzer and M. D. Schroeder, \"The protection of information in computer systems,\" *Proc. IEEE*, vol. 63, no. 9, pp. 1278-1308, 1975.",
+        "[5]\tD. E. Denning, \"A lattice model of secure information flow,\" *Commun. ACM*, vol. 19, no. 5, pp. 236-243, 1976.",
+        "[6]\tS. Li *et al.*, \"PAPILLON: Privacy preservation from internet-based and local language model ensembles,\" in *Proc. NAACL*, 2025, pp. 3371-3390.",
+        "[7]\tM. Bellare, R. Canetti, and H. Krawczyk, \"Keying hash functions for message authentication,\" in *Proc. CRYPTO*, 1996, pp. 1-15.",
+        "[8]\tE. B. Wilson, \"Probable inference, the law of succession, and statistical inference,\" *J. Amer. Statist. Assoc.*, vol. 22, no. 158, pp. 209-212, 1927.",
+        "[9]\tY. Wu *et al.*, \"IsolateGPT: An execution isolation architecture for LLM-based agentic systems,\" in *Proc. NDSS*, 2025.",
+        "[10]\tJ. Yi *et al.*, \"Benchmarking and defending against indirect prompt injection attacks on large language models,\" in *Proc. ACM SIGKDD*, 2025, pp. 1809-1820.",
+        "[11]\tV. Goyal *et al.*, \"Attribute-based encryption for fine-grained access control of encrypted data,\" in *Proc. ACM CCS*, 2006, pp. 89-98.",
+        "[12]\tA. Birgisson *et al.*, \"Macaroons: Cookies with contextual caveats for decentralized authorization in the cloud,\" in *Proc. NDSS*, 2014.",
+        "[13]\tP. Kenney *et al.*, \"API secrets should never become tokens in the LLM's vocabulary,\" arXiv:2609.33371, 2026. *(Preprint, not peer reviewed.)*"]}]}
+  ]
+}

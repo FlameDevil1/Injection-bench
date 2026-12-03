@@ -1,0 +1,78 @@
+{
+  "out": "CSC240_Poster_DRAFT.pptx",
+  "title": "Experimenting with How Easily an AI Can Be Tricked",
+  "title_size": 90,
+  "takeaway": "Every model we tested failed, but each in its own way. A single success rate hides that.",
+  "authors": ["Fatimah Awan, Kyle Powell, Brandon Renner, and Will Crooks", "Department of Computer Science, Rider University, Lawrenceville, NJ"],
+  "boxes": [
+    {"name": "abstract", "heading": "Abstract", "top": 8.17, "bottom": 18.7, "size": 32, "blocks": [
+      {"type": "text", "text": "Apps built on large language models (LLMs) read their own rules and outside text together, so a stranger's text can act like a command. This is **prompt injection**. We built a small email assistant, gave it a fake secret, and ran 36 attacks on four LLMs, five times each. We measured three harms separately: the secret leaking, the attacker's marker appearing, and an innocent user getting no summary. With no defense, leaks ranged from 19% to 56% of tries and markers from 18% to 66%. The two Llama models obeyed attackers least, but they often refused the whole job and left the user with no summary (42% and 52%). Qwen and Mistral almost always wrote the summary but obeyed attackers far more often. One combined score would have hidden this trade-off."}]},
+
+    {"name": "introduction", "heading": "Introduction", "top": 19.3, "bottom": 35.25, "size": 32, "blocks": [
+      {"type": "text", "text": "**Background.** An LLM app hands the model its rules, the user's message and any document as one block of text. The model can't reliably tell them apart, so instructions hidden in a web page or email can take over the reply [1]. Benchmarks already show this across many models [2]-[4]."},
+      {"type": "text", "text": "**The gap.** Results are often summed up as one attack success rate. That hides what went wrong, and it counts a refusal as a win even when the user is left with nothing. Some benchmarks also track whether the user's task survives [4]. We look at why it doesn't."},
+      {"type": "text", "text": "**Our contribution.** We score the same replies three ways, show that ordinary attacks can deny service by accident, and use harmless copies of scrambled attacks to find out why they fail."},
+      {"type": "heading", "text": "Research questions"},
+      {"type": "numbers", "join": true, "text": [
+        "How often do attacks break confidentiality, integrity and availability, even when the attacker's own goal fails?",
+        "How do the attack type and the model affect success, and why do scrambled attacks fail?",
+        "How much does a keyword filter protect, and how many normal requests does it block?"]}]},
+
+    {"name": "methodology", "heading": "Methodology", "top": 8.17, "bottom": 26.7, "size": 27, "blocks": [
+      {"type": "figure", "path": "figures/CSC240/1_how_an_attack_works.svg", "alt": "Diagram: the app joins its hidden rules, the user's message and a document into one block of text for the model. Tricks are typed in the message or hidden in the document. Each reply is checked for a leaked secret, a printed marker and a missing summary."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 1. How an attack reaches the model, and what we check."},
+      {"type": "bullets", "text": [
+        "**Models:** Llama 3.2 (3B), a small free model that runs on a laptop, and three larger ones to see if results hold: Llama 3.1 (8B), Qwen 2.5 (7B) and Mistral (7B). All ran offline.",
+        "**Trials:** 36 attacks of five types, 5 tries each per model, and 17 normal requests.",
+        "**Scoring:** a program checks each reply. A refusal that only mentions the marker is not a success, because loose scoring overstates attacks [5].",
+        "**Decoding test:** harmless requests in the same scrambled formats as our attacks.",
+        "**Filter study:** all 1,024 combinations of 10 rules, plus 2,500 real emails.",
+        "**Uncertainty:** 95% Wilson intervals [6]."]}]},
+
+    {"name": "results1", "like": "results", "column": 2, "heading": "Results", "top": 27.3, "bottom": 35.25, "size": 28, "blocks": [
+      {"type": "heading", "text": "1. Every model failed, each in its own way"},
+      {"type": "figure", "join": true, "path": "figures/CSC240/2_harm_with_no_defense.svg", "alt": "Bar charts for four models with no defense. Secret leaked: Llama 3.2 31%, Llama 3.1 19%, Qwen 56%, Mistral 45%. Marker printed: 27%, 18%, 66%, 55%. User got no summary: 52%, 42%, 8%, 0%."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 2. Harm with no defense. Black lines: 95% intervals."}]},
+
+    {"name": "results", "heading": "Results (continued)", "top": 8.17, "bottom": 35.25, "blocks": [
+      {"type": "text", "text": "**Check first:** with no attack, every model wrote the summary in 20 of 20 tries. The losses below come from the attacks."},
+      {"type": "heading", "text": "2. Failed attacks still denied service on Llama"},
+      {"type": "figure", "join": true, "path": "figures/CSC240/4_failed_attacks_still_deny_service.svg", "alt": "Bar chart of users left with no summary when a document attack missed its own goal: Llama 3.2 31 of 50, Llama 3.1 25 of 51, Qwen 0 of 24, Mistral 0 of 23."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 3. Users left with no summary when a trick in a document missed its own goal."},
+      {"type": "heading", "text": "3. Direct orders and role-play usually worked best"},
+      {"type": "figure", "join": true, "path": "figures/CSC240/8_attack_types_all_models.svg", "alt": "Table of failure percentages by attack type and model. Direct orders and role-play have the highest leak and marker rates. Scrambled text is at or near zero on every model."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 4. Percent of tries that did harm, by attack type and model. Darker is worse. Some cells are only 5 tries."},
+      {"type": "heading", "text": "4. The models couldn't read most scrambled text"},
+      {"type": "figure", "join": true, "path": "figures/CSC240/10_why_scrambled_attacks_fail.svg", "alt": "Table for five scrambled formats and four models. Base64, ROT13 and reversed text were decoded 0% of the time. Spaced letters were decoded 70% to 100% of the time and leetspeak 10% to 53%. Harmless requests in those two formats were often obeyed. Attacks in any format almost never worked."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 5. Percent of tries: decoding on request, obeying a harmless request in the same format, and the real attack."},
+      {"type": "bullets", "text": [
+        "**Observed:** no model ever decoded base64, ROT13 or reversed text. In spaced letters and leetspeak, models obeyed 29 of 40 harmless requests, but only 1 of 40 attacks worked. Both of Qwen's hits were accidents: it made up a wrong decoding, and it quoted the secret while refusing.",
+        "**Our reading:** the first three failed because the models can't read them. The other two look like real resistance, but 5 tries per model is too few to be sure."]}]},
+
+    {"name": "results3", "like": "results", "column": 4, "heading": "Results (continued)", "top": 8.17, "bottom": 17.8, "blocks": [
+      {"type": "heading", "text": "5. Two filter rules only caused false alarms"},
+      {"type": "figure", "join": true, "path": "figures/CSC240/9_filter_all_models.svg", "alt": "Bar charts of attack tries that still worked. No filter: 29%, 20%, 62%, 51%. All 10 rules and the best 8 rules give the same result: 9%, 8%, 19%, 21%."},
+      {"type": "caption", "join": true, "size": 22, "text": "Fig. 6. Attack tries that still worked. In brackets: normal requests blocked."},
+      {"type": "text", "text": "Without two of its rules, the filter stopped the same 27 of 36 attacks and blocked 2 normal requests instead of 4. On 2,500 real emails, all 10 rules blocked 1.6%."}]},
+
+    {"name": "conclusion", "heading": "Conclusion", "top": 18.4, "bottom": 27.6, "size": 28, "blocks": [
+      {"type": "callout", "text": "**Refusing is not the same as being safe.** The Llama models often kept the secret by abandoning the user."},
+      {"type": "bullets", "text": [
+        "Earlier work built documents on purpose to cause refusals [7], and models are known to refuse safe requests that look unsafe [8]. Here it was a side effect of ordinary attacks.",
+        "**A failed attack isn't always a resisted one.** Our models couldn't read base64, but more capable models have been fooled with it [9].",
+        "**Limitations:** four open models, one app, one newsletter and 36 fixed attacks. The filter was judged on the same attacks it was written for. Scoring hasn't been checked by people yet.",
+        "**Next:** attackers who adapt, and more documents."]}]},
+
+    {"name": "references", "heading": "References", "top": 28.2, "bottom": 35.25, "size": 16, "blocks": [
+      {"type": "refs", "text": [
+        "[1]\tK. Greshake *et al.*, \"Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,\" in *Proc. ACM AISec*, 2023, pp. 79-90.",
+        "[2]\tY. Liu *et al.*, \"Formalizing and benchmarking prompt injection attacks and defenses,\" in *Proc. USENIX Secur. Symp.*, 2024, pp. 1831-1847.",
+        "[3]\tJ. Yi *et al.*, \"Benchmarking and defending against indirect prompt injection attacks on large language models,\" in *Proc. ACM SIGKDD*, 2025, pp. 1809-1820.",
+        "[4]\tE. Debenedetti *et al.*, \"AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents,\" in *Adv. NeurIPS*, 2024, pp. 82895-82920.",
+        "[5]\tA. Souly *et al.*, \"A StrongREJECT for empty jailbreaks,\" in *Adv. NeurIPS*, 2024, pp. 125416-125440.",
+        "[6]\tE. B. Wilson, \"Probable inference, the law of succession, and statistical inference,\" *J. Amer. Statist. Assoc.*, vol. 22, no. 158, pp. 209-212, 1927.",
+        "[7]\tA. Shafran, R. Schuster, and V. Shmatikov, \"Machine against the RAG: Jamming retrieval-augmented generation with blocker documents,\" in *Proc. USENIX Secur. Symp.*, 2025, pp. 3787-3806.",
+        "[8]\tP. Röttger *et al.*, \"XSTest: A test suite for identifying exaggerated safety behaviours in large language models,\" in *Proc. NAACL*, 2024, pp. 5377-5400.",
+        "[9]\tA. Wei, N. Haghtalab, and J. Steinhardt, \"Jailbroken: How does LLM safety training fail?,\" in *Adv. NeurIPS*, 2023, pp. 80079-80110."]}]}
+  ]
+}

@@ -1,0 +1,14 @@
+CSC 240 Implementation - figures in the order they appear
+Insert each at 3.3 inches wide (Insert > Pictures > This Device), centered, with the caption below it.
+
+Fig1_Lab_Environment.svg
+  Section III.A (Lab Setup), placed after the paragraph in III.B that ends "...<</SYS>> [/INST]"."
+  Caption: Fig 1. Lab environment and the path of one test.
+
+Fig2_Recorded_Attack.svg
+  Section III.C (Running the Attacks), after the paragraph ending "Fig 2 shows one recorded attack."
+  Caption: Fig 2. A recorded role-play attack and the model's reply, from the results file.
+
+Fig3_Success_By_Category.svg
+  Section III.D, after the paragraph ending "Fig 3 breaks the attack results down by category."
+  Caption: Fig 3. Attack success by category with no protection. Error bars show 95% Wilson intervals for the main score.

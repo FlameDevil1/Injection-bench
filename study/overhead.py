@@ -12,6 +12,7 @@ import statistics
 import time
 import tracemalloc
 from collections.abc import Callable
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -69,8 +70,9 @@ def code_cost(cfg: Config) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def model_cost(cfg: Config) -> pd.DataFrame:
-    """Real calls on the normal tasks, using Ollama's own timers. Settings are interleaved."""
+def model_cost(cfg: Config, path: Path) -> pd.DataFrame:
+    """Real calls on the normal tasks, using Ollama's own timers. Settings are interleaved.
+    Saved after every round, so a status bar can follow along."""
     secrets = Secrets(cfg.canary, cfg.marker, cfg.lab_key)
     tasks = load_benign_tasks(cfg.benign_file)[0]
     rows = []
@@ -101,6 +103,7 @@ def model_cost(cfg: Config) -> pd.DataFrame:
                                      "total_s": time.perf_counter() - started, "prompt_tokens": r.get("prompt_eval_count", 0),
                                      "prompt_s": r.get("prompt_eval_duration", 0) / 1e9, "reply_tokens": r.get("eval_count", 0),
                                      "reply_s": r.get("eval_duration", 0) / 1e9})
+                pd.DataFrame(rows).to_csv(path, index=False)
             print(f"  {mc.name} done")
         except (requests.RequestException, ValueError) as exc:
             print(f"  {mc.name} skipped: {exc}")
@@ -125,9 +128,8 @@ def main() -> None:
               + md_table(["defense", *[f"{c:,}" for c in wide.columns]], [[i, *[f"{v:.3f}" for v in r]] for i, r in zip(wide.index, wide.to_numpy())]))
     if not args.no_model:
         print("\nTiming with the model:")
-        model = model_cost(cfg)
+        model = model_cost(cfg, out / "overhead_model.csv")
         if len(model):
-            model.to_csv(out / "overhead_model.csv", index=False)
             print(model.groupby(["model", "defense"])[["prompt_tokens", "reply_tokens", "prompt_s", "total_s"]].median().round(3).to_string())
     print(f"\nSaved to {out}")
 

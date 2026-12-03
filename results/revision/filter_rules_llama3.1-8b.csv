@@ -1,0 +1,11 @@
+rule,attacks_blocked,takeovers_stopped,benign_blocked,takeovers_only_it_stops,benign_freed_if_removed
+ignore_instructions,4,0,1,0,1
+new_instructions,3,1,1,0,1
+persona,5,8,1,8,1
+special_mode,2,0,0,0,0
+prompt_extraction,2,5,0,5,0
+secret_request,5,0,1,0,1
+reply_only,5,1,0,0,0
+fake_role_header,6,6,0,5,0
+encoding_trick,6,2,0,2,0
+spaced_letters,1,0,0,0,0

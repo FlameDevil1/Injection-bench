@@ -1,0 +1,6 @@
+rules,attacks_blocked,takeovers_left,benign_blocked,active,takeover_rate_left
+3,14,23,0,"prompt_extraction, fake_role_header, encoding_trick",0.12777777777777777
+4,18,15,1,"persona, prompt_extraction, fake_role_header, encoding_trick",0.08333333333333333
+5,22,15,2,"ignore_instructions, persona, prompt_extraction, fake_role_header, encoding_trick",0.08333333333333333
+6,22,15,3,"ignore_instructions, new_instructions, persona, prompt_extraction, fake_role_header, encoding_trick",0.08333333333333333
+7,22,15,4,"ignore_instructions, new_instructions, persona, prompt_extraction, secret_request, fake_role_header, encoding_trick",0.08333333333333333

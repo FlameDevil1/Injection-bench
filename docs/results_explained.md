@@ -1,5 +1,10 @@
 # What the full run found, explained for a cybersecurity student
 
+> **Out of date (December 2, 2026). Don't quote numbers from this page.** It covers `llama3.2` only and uses the old
+> scoring, which counted some refusals as successful attacks. "36% of attacks worked" is now 29% (53 of 180). Use
+> [the poster overview](poster/Project_Overview_and_Poster_Content.pdf) and [the revision notes](revision/revision_notes.md)
+> instead. The explanations of how each defense works are still right.
+
 **The short answer:** `llama3.2` fell for 36% of the attacks with no defense. Filtering input and output
 lowered that number, but telling the model "don't obey the document" made no clear difference, and neither
 did the cryptography-style delimiters. The defenses that worked were ordinary application code checking text,

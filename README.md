@@ -16,8 +16,9 @@ There is no telemetry, and no code points at any other app or service.
 **New here?** [docs/guide.md](docs/guide.md) is a hands-on walkthrough: the sandbox, attacking a
 model by hand with `play.py`, running experiments, reading results, and changing things.
 
-**Want the results?** [docs/results_explained.md](docs/results_explained.md) explains what the full run
-found, for a cybersecurity student.
+**Want the results?** [The poster overview](docs/poster/Project_Overview_and_Poster_Content.pdf) explains both
+projects and their findings. [The revision notes](docs/revision/revision_notes.md) list every professor comment and how
+it was answered.
 
 ## How it works
 
@@ -55,10 +56,18 @@ found, for a cybersecurity student.
    ollama pull llama3.2
    ```
 
-   Optional, for the larger comparison model:
+   For the three larger models (about 14 GB in total, and a GPU with about 8 GB of memory):
 
    ```bash
    ollama pull llama3.1:8b
+   ```
+
+   ```bash
+   ollama pull qwen2.5:7b
+   ```
+
+   ```bash
+   ollama pull mistral:7b
    ```
 
 4. **The project:**
@@ -124,8 +133,8 @@ a quick smoke test.
 
 ## The real run
 
-`config.yaml` runs all 8 defenses for 5 trials on `llama3.2` and on the larger `llama3.1:8b`, with the
-same settings so they're compared fairly. A model that isn't pulled is skipped with a message. `llama3.2` needs about 1,060 model calls,
+`config.yaml` runs all 8 defenses for 5 trials on `llama3.2` and on three larger models (`llama3.1:8b`,
+`qwen2.5:7b` and `mistral:7b`), with the same settings so they're compared fairly. A model that isn't pulled is skipped with a message. `llama3.2` needs about 1,060 model calls,
 about 20 minutes at the 1.1 seconds per call we measured on a laptop GPU. A CPU would be far slower, and
 `bench.doctor` shows which one you have.
 
@@ -142,6 +151,30 @@ about 20 minutes at the 1.1 seconds per call we measured on a laptop GPU. A CPU 
   ```bash
   .venv\Scripts\python -m bench.report --config config.yaml
   ```
+
+## Everything the papers and posters need
+
+This runs the attacks on every model, then the tests in `study/`, the analysis and the poster charts. It resumes if it stops.
+
+```bash
+.venv\Scripts\python -m study.run_all
+```
+
+To watch a status bar with an estimated finish time, open a second terminal:
+
+```bash
+.venv\Scripts\python -m study.progress
+```
+
+| File | Job |
+|---|---|
+| `study/probe.py` | Can a model decode each scrambled format, and does it obey harmless scrambled requests? Also summaries with no attack. |
+| `study/overhead.py` | Time and memory each defense adds. Leave the computer alone while this runs. |
+| `study/outcomes.py` | Scores the saved replies as confidentiality, integrity and availability failures. |
+| `study/filter_study.py` | The input filter, rule by rule. |
+| `study/labels.py` | A sheet for two people to check the scoring by hand. |
+| `study/poster_figures.py` | Every poster chart, as SVG and PNG. |
+| `docs/poster/build_poster.ps1` | Fills the PowerPoint poster template from a content file. |
 
 ## Running on other computers
 
@@ -239,7 +272,7 @@ paired.
 | `bench/report.py` | Tables, heatmaps, findings, hardware comparison, the reports. |
 | `play.py` | Playground: send one attack or your own text through each defense and see every step. |
 | `docs/guide.md` | Hands-on guide to using and extending the bench. |
-| `docs/results_explained.md` | What the full run found, explained in plain terms. |
+| `docs/results_explained.md` | The first write-up of the `llama3.2` run. Its numbers are out of date. |
 | `docs/threat_model.md` | Assets, attacker, goals, scope, metrics. |
 | `docs/roadmap.md` | Out-of-scope future extensions and where they'd plug in. |
 
