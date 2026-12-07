@@ -15,7 +15,7 @@
       {"type": "heading", "text": "Research questions"},
       {"type": "numbers", "join": true, "text": [
         "Does a decoy keep the secret safe even when the model is still manipulated?",
-        "How do cryptography-inspired defenses compare with ordinary filters, each judged by what it is meant to protect?",
+        "How do cryptography-inspired defenses compare with ordinary filters, each judged by what it is meant to protect, and do the results hold across different models?",
         "What do they cost in normal use, time and memory?"]}]},
 
     {"name": "methodology", "heading": "Methodology", "top": 8.17, "bottom": 26.7, "size": 28, "blocks": [

@@ -41,7 +41,7 @@ Use these on the posters, unless the professor wants the proposal wording kept.
 
 - RQ1: Does secret indirection keep the real secret safe even when the model is still manipulated?
 - RQ2: How do the cryptography-inspired defenses compare with conventional filters when each is judged by what it is meant to
-  protect?
+  protect, and do the results hold across different models?
 - RQ3: What do the defenses cost in normal task success, time and memory?
 
 ## Results on four models
